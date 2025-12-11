@@ -1,0 +1,7 @@
+namespace small.small2;
+
+enum e1
+{
+    A;
+    B;
+}

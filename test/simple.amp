@@ -1,0 +1,49 @@
+typealias fort := i32;
+typealias fort := i32;
+
+import std.io;
+import std.io;
+
+io := 90.909;
+
+import a := std.io;
+
+a, b, c, a, b := 0;
+
+
+using import n := std.{sdsd};
+
+using str: string = "hello \n \r \"";
+char: i8 = '\n';
+
+using fn main(args: []string)
+{
+    immut x: int = 90;
+    immut const x: int = 90;
+    const x: int = 90;
+    using const immut x: int = 90;
+    y: int = 90;
+
+    typealias fort := fn ();
+    
+    match(x, y)
+    {
+        #always
+        (89,  12) || (10, 12)
+        {
+
+        }
+
+        #always
+        ((89,  56) || (10, 202)) && false
+        {
+            
+        }
+
+        #always
+        else
+        {
+
+        }
+    }
+}

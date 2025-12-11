@@ -1,0 +1,9 @@
+{
+    "files.associations": {
+        "basecore.h": "c",
+        "basethreads.h": "c",
+        "ampcore.h": "c",
+        "amplexer.h": "c",
+        "basememory.h": "c"
+    }
+}

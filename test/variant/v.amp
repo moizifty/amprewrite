@@ -1,0 +1,32 @@
+variant v1
+{
+    a: int;
+    b: float;
+    c: [](int, float);
+}
+
+variant v2(e1)
+{
+    A: int;
+    B: float;
+    C: [](int, float);
+}
+
+//uses:
+v: v1;
+v.kind // gives kind, eg, v.kind == #type int;
+v.a // gives v as int
+(v == #type int) // can also do this directly
+v == 90 //cna also do direct comparrasion if v has int as one of its types, this does 
+        // v.kind == #type int && v.a == 90 behind the scenes.
+        
+/// all above applies below too
+v2: v2;
+v.kind == e1.A //same as v.kind == #type int;
+v == e1.A;
+enum e1
+{
+    A;
+    B;
+    C;
+}

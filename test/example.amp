@@ -1,0 +1,91 @@
+namespace global.test.nested with
+{
+    // stuff
+}
+
+import std.io.{print};
+import std.{io, io.print, file}; //brin gs in std.io and std.file namespaces and io.print
+
+str: string = "hello \n \r \"";
+char: i8 = '\n';
+
+fn main(args: []string)
+{
+    #c_call io.print("hello");
+
+    res, a: (int, int);
+
+    nested :: fn(hello: i64) -> bool
+    {
+        sum(1, 2, 3);
+    }
+
+    fort := nested(8);
+
+    vec := vector.{90, 23, 4};
+
+    some := vec + vec;
+
+    import math;
+    some = math.operator+(vec, vec);
+}
+
+fn<T> sum :: (args: ..T) -> int
+{
+    sum := default(T);
+
+    for(val in args)
+    {
+        sum += val;
+    }
+
+    return sum;
+}
+
+operator +(v1: vector, v2: vector) -> vector
+{
+    // do stuff
+}
+
+operator +v1: vector
+{
+    fn (v2) -> vector
+    {
+        // do stuff
+    }
+}
+
+method vector
+{
+    normalise :: () -> vector
+    {
+        return this;
+    }
+}
+
+struct vector
+{
+    x, y, z: i64 = (0, 0, 0);
+}
+
+#somedirective(idk)
+fn test() -> (int, [must] bool)
+{
+    i: int;
+
+    a: typeof(i) = 0;
+    b: TypeInfo = typeof(a);
+}
+
+#anothertag
+{
+    fn a()
+    {
+
+    }
+
+    fn b()
+    {
+
+    }
+}

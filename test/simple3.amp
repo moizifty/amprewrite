@@ -1,0 +1,45 @@
+namespace global;
+
+typealias something := prelude.int;
+
+moiz,idk: ([2]i32, int, typeof 90) = (90, 12);
+import named := std.io{some.iden, iden, fort.nite};
+
+enum
+{
+    A;
+    B;
+}
+
+variant name(someenum)
+{
+    A := float;
+    B := int;
+}
+
+fn main(args: []string) -> int
+{
+    x: int = 90;
+    y: int = 90;
+
+    /*match(x, y)
+    {
+        #always
+        (89,  12) || (10, 12)
+        {
+
+        }
+
+        #always
+        ((89,  56) || (10, 202)) && false
+        {
+            
+        }
+
+        #always
+        else
+        {
+
+        }
+    }*/
+}

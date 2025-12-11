@@ -1,0 +1,69 @@
+import small.small2;
+
+
+enum e1
+{
+    A;
+}
+fff: fn (int, float, []typeof(c)) -> typeof(vec2.norm);
+
+fn main(args: []typeof(d))
+{
+    
+}
+
+method [8]int
+{
+    fn norm()
+    {
+        
+    }
+}
+
+method vec2
+{
+    fn norm()
+    {
+        
+    }
+}
+
+operator [](a,b: vec2)
+{
+
+}
+
+union u
+{
+    a: vec2;
+    b: float;
+}
+
+c: [sizeof(u)] int;
+
+d := b;
+v: vec2;
+
+z,x := [](int, int).{};
+
+a := b;
+b := v.norm;
+typealias str := aba;
+typealias aba := (int, typeof(90), ..int);
+
+asaasa := [3]int.{90, 23, 12};
+
+struct vec2
+{
+    x: typeof(sizeof(v)) = d;
+    y := d;
+    z: []vec2;
+
+}
+
+struct vec3
+{
+    x := 0.0;
+    y := 0.0;
+    z := 0.0;
+}

@@ -1,0 +1,139 @@
+namespace global.test.nested with
+{
+    // stuff
+}
+
+import std.io.{print};
+import std.{io, io.print, file};
+import std.{};
+import n := std.{};
+using import n := std.{};
+
+using str: string = "hello \n \r \"";
+char: i8 = '\n';
+
+using fn main(args: []string)
+{
+    sum += val;
+
+    io.print("hello");
+
+    res, a: (int, int);
+
+    fn nested(hello: i64) -> bool
+    {
+        sum(1, 2, 3);
+    };
+
+    fort := nested(8);
+
+    vec := vector.{90, 23, 4};
+
+    some := vec + vec;
+}
+
+fn sum(args: ..T) -> int
+{
+    sum := default(T);
+
+    for(val in args)
+    {
+        sum += val;
+    }
+
+    return sum;
+}
+
+operator +(v1: vector, v2: vector) -> vector
+{
+    // do stuff
+}
+
+method vector
+{
+    fn normalise() -> vector
+    {
+        return this;
+    }
+
+    fn normalise() -> vector
+    {
+        return this;
+    }
+}
+
+
+fn test() -> (int, bool)
+{
+    i: int;
+
+    a: typeof(i) = 0;
+    b: TypeInfo = typeof(a);
+}
+
+#foreign
+{
+    fn a() -> void
+    {
+
+    }
+
+    fn b() -> void
+    {
+
+    }
+}
+
+struct named
+{
+    x, y, z: i64 = (0, 0, 0);
+}
+
+struct
+{
+    #foreign
+    using x, y, z: i64 = (0, 0, 0);
+}
+
+union named
+{
+    x, y, z: i64 = (0, 0, 0);
+}
+
+enum
+{
+    a;
+    a = 2;
+    a = 232 + 232;
+    a = 232 + 232;
+}
+
+enum named
+{
+    a;
+    b = 2;
+    c = 232 + 232;
+    d = 232 + 232;
+}
+
+enum
+{
+    a;
+    a = 2;
+    a = 232 + 232;
+    a = 232 + 232
+}
+
+variant test(named)
+{
+    a = int;
+    b = int;
+    c = float;
+}
+
+variant test
+{
+    a = int;
+    b = int;
+    f = float;
+}
