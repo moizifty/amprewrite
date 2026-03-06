@@ -205,7 +205,6 @@ bool ampParserCouldTokenBeStartOfDecl(AmpParserState *ps, AmpTokKind kind)
         case AMP_TOK_VARIANT_KW:
         case AMP_TOK_ENUM_KW:
         case AMP_TOK_IMPORT_KW:
-        case AMP_TOK_USING_KW:
         case AMP_TOK_IDEN:
         case AMP_TOK_CONST_KW:
         case '#':
@@ -705,7 +704,7 @@ AmpAstDecl *ampParseDecl(Arena *arena, AmpParserState *ps)
     AmpAstDecl *decl = AST_DECL_ZERO;
 
     AmpAstDirectivePtrList *directives = ampParseDirectiveList(arena, ps);
-    
+
     switch (PARSER_CURR_TOK(ps).kind)
     {
         case AMP_TOK_TYPEALIAS_KW:
@@ -761,7 +760,6 @@ AmpAstDecl *ampParseDecl(Arena *arena, AmpParserState *ps)
         }break;
         case AMP_TOK_FN_KW:
         case AMP_TOK_OPERATOR_KW:
-        case AMP_TOK_USING_KW:
         case AMP_TOK_CONST_KW:
         default:
         {
@@ -819,6 +817,85 @@ AmpAstDeclPtrList *ampParseDeclList(Arena *arena, AmpParserState *ps, AmpTokKind
     }
 
     return list;
+}
+
+AmpAstStmt *ampParseStmt(Arena *arena, AmpParserState *ps)
+{
+    AmpAstStmt *stmt = AST_STMT_ZERO;
+    
+    switch(stmt->kind)
+    {
+        default:
+        {
+            ampParserError(ps, PARSER_CURR_TOK(ps), true, "Unimplemented parse stmt\n");
+        }break;
+    }
+
+    return stmt;
+}
+AmpAstStmtPtrList *ampParseStmtList(Arena *arena, AmpParserState *ps, AmpTokKind endTok)
+{
+    AmpAstStmtPtrList *list = arenaPushType(arena, AmpAstStmtPtrList);
+    
+    AmpAstStmt *stmt = null;
+
+    while(!PARSER_MATCH_TOK(ps, endTok) &&
+          !PARSER_MATCH_TOK(ps, AMP_TOK_END_INPUT) &&
+           stmt != AST_STMT_ZERO)
+    {
+        stmt = ampParseStmt(arena, ps);
+        AmpAstStmtPtrListPushLast(arena, list, stmt);
+    }
+
+    return list;
+}
+AmpAstBlock *ampParseBlock(Arena *arena, AmpParserState *ps)
+{
+    AmpAstBlock *block = AST_BLOCK_ZERO;
+
+    AmpTok start = AMP_EMPTY_TOK;
+    AmpTok end = AMP_EMPTY_TOK;
+
+    if (PARSER_MATCH_TOK(ps, AMP_TOK_FAT_ARROW))
+    {
+        start = PARSER_CURR_TOK(ps);
+        PARSER_ADV_TOK(ps);
+
+        AmpAstStmtPtrList *list = arenaPushType(arena, AmpAstStmtPtrList);
+        AmpAstStmt *stmt = ampParseStmt(arena, ps);
+        AmpAstStmtPtrListPushLast(arena, list, stmt);
+
+        block = arenaPushType(arena, AmpAstBlock);
+        block->startTok = start;
+        block->endTok = end;
+        block->stmts = list;
+    }
+    else if (PARSER_MATCH_TOK(ps, '{'))
+    {
+        start = PARSER_CURR_TOK(ps);
+        PARSER_ADV_TOK(ps);
+
+        AmpAstStmtPtrList *list = ampParseStmtList(arena, ps, '}');
+        
+        if (PARSER_MATCH_TOK(ps, '}'))
+        {
+            PARSER_ADV_TOK(ps);
+            block = arenaPushType(arena, AmpAstBlock);
+            block->startTok = start;
+            block->endTok = end;
+            block->stmts = list;
+        }
+        else
+        {
+            PARSER_ERROR_EXPECTED(ps, "closing '}'", PARSER_CURR_TOK(ps));
+        }
+    }
+    else
+    {
+        PARSER_ERROR_EXPECTED(ps, "'=>' or '{' to begin block", PARSER_CURR_TOK(ps));
+    }
+
+    return block;
 }
 
 AmpAstType *ampParseType(Arena *arena, AmpParserState *ps)

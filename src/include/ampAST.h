@@ -9,12 +9,15 @@
 
 #define AST_NAMESPACE_EXPR_ZERO (&gAmpAstNamespaceExprEmpty)
 #define AST_DECL_ZERO (&gAmpAstDeclEmpty)
+#define AST_STMT_ZERO (&gAmpAstStmtEmpty)
+#define AST_BLOCK_ZERO (&gAmpAstBlockEmpty)
 #define AST_EXPR_ZERO (&gAmpAstExprEmpty)
 #define AST_TYPE_ZERO (&gAmpAstTypeEmpty)
 #define AST_DIRECTIVE_ZERO (&gAmpAstDirectiveEmpty)
 #define AST_STRUCTUNION_MEMB_ZERO (&gAmpAstStructUnionMembEmpty)
 #define AST_ENUM_MEMB_ZERO (&gAmpAstEnumMembEmpty)
 #define AST_VARIANT_MEMB_ZERO (&gAmpAstVariantMembEmpty)
+#define AST_FUNC_PARAM_ZERO (&gAmpAstFuncParamEmpty)
 
 typedef struct AmpAstFile AmpAstFile;
 typedef struct AmpAstDecl AmpAstDecl;
@@ -212,6 +215,12 @@ typedef struct AmpAstDecl
 
             struct AmpAstNamespaceExprPtrList *filter;
         }import;
+        struct
+        {
+            AmpTok name;
+            AmpAstFuncSig *sig;
+            AmpAstBlock *block;
+        }fn;
     };
 }AmpAstDecl;
 
@@ -269,6 +278,38 @@ typedef struct AmpAstExpr
     
 }AmpAstExpr;
 
+typedef struct AmpAstStmt
+{
+    AST_POS_TYPE;
+
+    AmpAstStmtKind kind;
+    union
+    {
+        AmpAstDecl *decl;
+        AmpAstExpr *expr;
+        struct
+        {
+            AmpAstExpr *lhs;
+            AmpAstExpr *rhs;
+        }assign;
+        struct
+        {
+            AmpTok iden;
+            AmpAstExpr *container;
+            AmpAstBlock *block;
+        }forStmt;
+        struct
+        {
+            AmpAstExpr *cond;
+            AmpAstBlock *block;
+        }whileStmt;
+        struct
+        {
+            struct AmpAstStmt *stmt;
+        }defer;
+    };
+}AmpAstStmt;
+
 typedef struct AmpAstStructUnionMemb
 {
     AST_POS_TYPE;
@@ -294,23 +335,48 @@ typedef struct AmpAstVariantMemb
     AmpAstType *type;
 }AmpAstVariantMemb;
 
+typedef struct AmpAstFuncParam
+{
+    AST_POS_TYPE;
+    AmpAstDecl *decl;
+}AmpAstFuncParam;
+
+typedef struct AmpAstFuncSig
+{
+    AST_POS_TYPE;
+
+    struct AmpAstFuncParamPtrList *params;
+    AmpAstType *retType;
+}AmpAstFuncSig;
+
+typedef struct AmpAstBlock
+{
+    AST_POS_TYPE;
+    struct AmpAstStmtPtrList *stmts;
+}AmpAstBlock;
+
+BASE_CREATE_LL_DECLS(AmpAstNamespaceExprPtrList, AmpAstNamespaceExpr*);
 BASE_CREATE_LL_DECLS(AmpAstDeclPtrList, AmpAstDecl*);
+BASE_CREATE_LL_DECLS(AmpAstStmtPtrList, AmpAstStmt*);
 BASE_CREATE_LL_DECLS(AmpAstExprPtrList, AmpAstExpr*);
 BASE_CREATE_LL_DECLS(AmpAstTypePtrList, AmpAstType*);
 BASE_CREATE_LL_DECLS(AmpAstDirectivePtrList, AmpAstDirective*);
 BASE_CREATE_LL_DECLS(AmpAstStructUnionMembPtrList, AmpAstStructUnionMemb*);
 BASE_CREATE_LL_DECLS(AmpAstEnumMembPtrList, AmpAstEnumMemb*);
 BASE_CREATE_LL_DECLS(AmpAstVariantMembPtrList, AmpAstVariantMemb*);
-BASE_CREATE_LL_DECLS(AmpAstNamespaceExprPtrList, AmpAstNamespaceExpr*);
+BASE_CREATE_LL_DECLS(AmpAstFuncParamPtrList, AmpAstFuncParam*);
 
 global AmpAstNamespaceExpr gAmpAstNamespaceExprEmpty;
 global AmpAstDecl gAmpAstDeclEmpty;
+global AmpAstStmt gAmpAstStmtEmpty;
+global AmpAstBlock gAmpAstBlockEmpty;
 global AmpAstExpr gAmpAstExprEmpty;
 global AmpAstType gAmpAstTypeEmpty;
 global AmpAstDirective gAmpAstDirectiveEmpty;
 global AmpAstStructUnionMemb gAmpAstStructUnionMembEmpty;
 global AmpAstEnumMemb gAmpAstEnumMembEmpty;
 global AmpAstVariantMemb gAmpAstVariantMembEmpty;
+global AmpAstFuncParam gAmpAstFuncParamEmpty;
 
 AmpAstDirective *ampAllocAstDirective(Arena *arena, AmpTok start, AmpTok end, AmpTok iden, void *data);
 
@@ -322,6 +388,15 @@ AmpAstDecl *ampAllocAstDeclUnion(Arena *arena, AmpTok start, AmpTok end, AmpTok 
 AmpAstDecl *ampAllocAstDeclEnum(Arena *arena, AmpTok start, AmpTok end, AmpTok name, AmpAstEnumMembPtrList *membs, bool hasName);
 AmpAstDecl *ampAllocAstDeclVariant(Arena *arena, AmpTok start, AmpTok end, AmpTok name, AmpAstNamespaceExpr *backingEnum, AmpAstVariantMembPtrList *membs, bool hasName);
 AmpAstDecl *ampAllocAstDeclImport(Arena *arena, AmpTok start, AmpTok end, AmpTok name, AmpAstNamespaceExpr *importExpr, AmpAstNamespaceExprPtrList *filter, bool hasName);
+
+AmpAstStmt *ampAllocAstStmt(Arena *arena, AmpTok start, AmpTok end, AmpAstStmtKind kind);
+AmpAstStmt *ampAllocAstStmtDecl(Arena *arena, AmpTok start, AmpTok end, AmpAstDecl *decl);
+AmpAstStmt *ampAllocAstStmtExpr(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *expr);
+AmpAstStmt *ampAllocAstStmtAssign(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *lhs, AmpAstExpr *rhs);
+AmpAstStmt *ampAllocAstStmtFor(Arena *arena, AmpTok start, AmpTok end, AmpTok iden, AmpAstExpr *container, AmpAstBlock *block);
+AmpAstStmt *ampAllocAstStmtWhile(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *cond, AmpAstBlock *block);
+AmpAstStmt *ampAllocAstStmtRet(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *expr);
+AmpAstStmt *ampAllocAstStmtDefer(Arena *arena, AmpTok start, AmpTok end, AmpAstStmt *stmt);
 
 AmpAstType *ampAllocAstType(Arena *arena, AmpTok start, AmpTok end, AmpAstTypeKind kind);
 AmpAstType *ampAllocAstTypeIden(Arena *arena, AmpAstNamespaceExpr *iden);

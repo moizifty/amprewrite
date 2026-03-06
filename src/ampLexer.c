@@ -22,7 +22,6 @@ str8 gAmpTokLexemeTable[] =
     [AMP_TOK_CAST_KW] = STR8_LIT_COMP_CONST("cast"),
     [AMP_TOK_NAMESPACE_KW] = STR8_LIT_COMP_CONST("namespace"),
     [AMP_TOK_IMPORT_KW] = STR8_LIT_COMP_CONST("import"),
-    [AMP_TOK_USING_KW] = STR8_LIT_COMP_CONST("using"),
     [AMP_TOK_IMMUT_KW] = STR8_LIT_COMP_CONST("immut"),
     [AMP_TOK_CONST_KW] = STR8_LIT_COMP_CONST("const"),
     [AMP_TOK_STRUCT_KW] = STR8_LIT_COMP_CONST("struct"),

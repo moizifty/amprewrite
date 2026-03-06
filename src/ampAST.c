@@ -2,21 +2,26 @@
 
 readonly AmpAstNamespaceExpr gAmpAstNamespaceExprEmpty = {0};
 readonly AmpAstDecl gAmpAstDeclEmpty = {0};
+readonly AmpAstStmt gAmpAstStmtEmpty = {0};
+readonly AmpAstBlock gAmpAstBlockEmpty = {0};
 readonly AmpAstExpr gAmpAstExprEmpty = {0};
 readonly AmpAstType gAmpAstTypeEmpty = {0};
 readonly AmpAstDirective gAmpAstDirectiveEmpty = {0};
 readonly AmpAstStructUnionMemb gAmpAstStructUnionMembEmpty = {0};
 readonly AmpAstEnumMemb gAmpAstEnumMembEmpty = {0};
 readonly AmpAstVariantMemb gAmpAstVariantMembEmpty = {0};
+readonly AmpAstFuncParam gAmpAstFuncParamEmpty = {0};
 
+BASE_CREATE_LL_DEFS(AmpAstNamespaceExprPtrList, AmpAstNamespaceExpr*);
 BASE_CREATE_LL_DEFS(AmpAstDeclPtrList, AmpAstDecl*);
+BASE_CREATE_LL_DEFS(AmpAstStmtPtrList, AmpAstStmt*);
 BASE_CREATE_LL_DEFS(AmpAstExprPtrList, AmpAstExpr*);
 BASE_CREATE_LL_DEFS(AmpAstTypePtrList, AmpAstType*);
 BASE_CREATE_LL_DEFS(AmpAstDirectivePtrList, AmpAstDirective*);
 BASE_CREATE_LL_DEFS(AmpAstStructUnionMembPtrList, AmpAstStructUnionMemb*);
 BASE_CREATE_LL_DEFS(AmpAstEnumMembPtrList, AmpAstEnumMemb*);
 BASE_CREATE_LL_DEFS(AmpAstVariantMembPtrList, AmpAstVariantMemb*);
-BASE_CREATE_LL_DEFS(AmpAstNamespaceExprPtrList, AmpAstNamespaceExpr*);
+BASE_CREATE_LL_DEFS(AmpAstFuncParamPtrList, AmpAstFuncParam*);
 
 AmpAstDirective *ampAllocAstDirective(Arena *arena, AmpTok start, AmpTok end, AmpTok iden, void *data)
 {
@@ -99,6 +104,69 @@ AmpAstDecl *ampAllocAstDeclImport(Arena *arena, AmpTok start, AmpTok end, AmpTok
     ast->import.hasName = hasName;
     ast->import.importExpr = importExpr;
     ast->import.filter = filter;
+
+    return ast;
+}
+
+AmpAstStmt *ampAllocAstStmt(Arena *arena, AmpTok start, AmpTok end, AmpAstStmtKind kind)
+{
+    AmpAstStmt *ast = arenaPushType(arena, AmpAstStmt);
+    ast->startTok = start;
+    ast->endTok = end;
+    ast->kind = kind;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtDecl(Arena *arena, AmpTok start, AmpTok end, AmpAstDecl *decl)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_DECL);
+    ast->decl = decl;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtExpr(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *expr)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_EXPR);
+    ast->expr = expr;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtAssign(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *lhs, AmpAstExpr *rhs)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_ASSIGN);
+    ast->assign.lhs = lhs;
+    ast->assign.rhs = rhs;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtFor(Arena *arena, AmpTok start, AmpTok end, AmpTok iden, AmpAstExpr *container, AmpAstBlock *block)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_FOR);
+    ast->forStmt.iden = iden;
+    ast->forStmt.container = container;
+    ast->forStmt.block = block;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtWhile(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *cond, AmpAstBlock *block)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_WHILE);
+    ast->whileStmt.cond = cond;
+    ast->whileStmt.block = block;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtRet(Arena *arena, AmpTok start, AmpTok end, AmpAstExpr *expr)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_RET);
+    ast->expr = expr;
+
+    return ast;
+}
+AmpAstStmt *ampAllocAstStmtDefer(Arena *arena, AmpTok start, AmpTok end, AmpAstStmt *stmt)
+{
+    AmpAstStmt *ast = ampAllocAstStmt(arena, start, end, AMP_AST_STMT_DEFER);
+    ast->defer.stmt = stmt;
 
     return ast;
 }
